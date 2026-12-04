@@ -1,0 +1,8 @@
+import os
+
+KAFKA_BOOTSTRAP = os.getenv("KAFKA_BOOTSTRAP", "localhost:29092")
+KAFKA_TOPIC = os.getenv("KAFKA_TOPIC", "ecommerce-events")
+CATALOG_PATH = os.getenv("CATALOG_PATH", "data/catalog/catalog.parquet")
+EVENTS_PER_SECOND = float(os.getenv("EVENTS_PER_SECOND", "50"))
+ACTIVE_USERS = int(os.getenv("ACTIVE_USERS", "200"))
+RANDOM_SEED = int(os.getenv("RANDOM_SEED") or 0) or None
