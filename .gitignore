@@ -5,6 +5,7 @@ data/
 *.csv.gz
 *.zip
 *.parquet
+!generator/catalog.parquet
 
 __pycache__/
 *.py[cod]
@@ -16,3 +17,5 @@ venv/
 .idea/
 .DS_Store
 Thumbs.db
+
+source/
