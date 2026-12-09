@@ -4,16 +4,16 @@ https://www.kaggle.com/datasets/mkechinov/ecommerce-behavior-data-from-multi-cat
 
 ## Construirea catalogului
 
-Datasetul are ~14 GB, asa ca folosim scriptul `generator/build_catalog.py` pentru a-l reduce la un catalog mic de produse, pe care il foloseste generatorul.
-Scriptul acesta e rulat o singura data pentru a crea `generator/catalog.parquet` si `generator/rates.json`. Astea sunt mici asa ca le-am pus direct pe github.
+Datasetul are ~14 GB, asa ca folosim scriptul `generator/catalog/build_catalog.py` pentru a-l reduce la un catalog mic de produse, pe care il foloseste generatorul.
+Scriptul acesta e rulat o singura data pentru a crea `generator/catalog/catalog.parquet` si `generator/catalog/rates.json`. Astea sunt mici asa ca le-am pus direct pe github.
 
-1. CSV-urile din `generator/source/` sunt citite pe bucati de cate 5 milioane de randuri, pentru ca nu incap in memorie sa le citim de-odata
+1. CSV-urile din `generator/catalog/source/` sunt citite pe bucati de cate 5 milioane de randuri, pentru ca nu incap in memorie sa le citim de-odata
 2. Din fiecare bucata se numara, pentru fiecare produs, cate `view`, `cart` si `purchase` a avut
 3. La final se aduna totalurile din toate bucatile, ca un produs sa apara o singura data
 4. Se pastreaza doar produsele cu cel putin un `view`, sortate dupa popularitate
 5. Se calculeaza doua rate: cat la suta din viewuri ajung in cos si cat la suta din cos ajunge la cumparare
 
-Rezultatul e salvat in `generator/`:
+Rezultatul e salvat in `generator/catalog/`:
 - `catalog.parquet` (~2.5 MB, ~207k produse): `product_id`, `category_code`, `brand`, `price`, `view`, `cart`, `purchase`
 - `rates.json`: `cart_rate` (~3.8%) si `purchase_rate` (~42%)
 
@@ -75,3 +75,6 @@ Ca sa avem ce curata in Spark, generatorul strica intentionat o parte din evenim
 | JSON stricat | mesaj taiat la jumatate | ~0.5% |
 
 Cheia mesajului e mereu `user_session`, chiar daca campul lipseste din JSON.
+
+## Restul datelor
+Propun ca dupa ce curatam datele in Pyspark sa le scriem in data/clean/, iar dupa ce facem ceva data science crazy sa le punem in data/results/, ambele in format parquet (data/ e deja adaugat in gitignore).

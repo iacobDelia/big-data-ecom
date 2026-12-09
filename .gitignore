@@ -5,7 +5,7 @@ data/
 *.csv.gz
 *.zip
 *.parquet
-!generator/catalog.parquet
+!generator/catalog/catalog.parquet
 
 __pycache__/
 *.py[cod]
