@@ -69,4 +69,5 @@ services:
       EVENTS_PER_SECOND: ${EVENTS_PER_SECOND:-50}
       ACTIVE_USERS: ${ACTIVE_USERS:-200}
       RANDOM_SEED: ${RANDOM_SEED:-}
+      DIRTY_RATE: ${DIRTY_RATE:-0.075}
     restart: unless-stopped

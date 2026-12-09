@@ -60,3 +60,18 @@ aceleasi coloane ca in datasetul de pe kaggle, fara category_id
 3. Cand sesiunea se termina, fiecare produs din cos poate fi cumparat (`purchase`).
 
 Un user (`user_id`) poate avea mai multe sesiuni.
+
+## Date murdare
+
+Ca sa avem ce curata in Spark, generatorul strica intentionat o parte din evenimente. Cat de multe se seteaza din `DIRTY_RATE` (implicit `0.075`, adica ~7.5% din evenimente; `0` = doar date curate).
+
+| Problema | Exemplu | Cat de des |
+|---|---|---|
+| mesaj duplicat | acelasi eveniment trimis de 2 ori, identic | ~2% |
+| eveniment intarziat | `event_time` cu 1–10 minute in trecut | ~2% |
+| `event_type` scris inconsistent | `"VIEW"`, `"Cart"`, `" purchase "` | ~1% |
+| pret invalid | `-130.76`, `0` sau string `"130.76"` | ~1% |
+| camp obligatoriu lipsa | lipseste `user_session` sau `product_id` | ~1% |
+| JSON stricat | mesaj taiat la jumatate | ~0.5% |
+
+Cheia mesajului e mereu `user_session`, chiar daca campul lipseste din JSON.

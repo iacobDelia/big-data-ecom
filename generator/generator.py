@@ -5,6 +5,7 @@ import time
 from confluent_kafka import KafkaException, Producer
 
 import config
+from dirty import to_messages
 from session import Catalog, session
 
 def connect():
@@ -43,7 +44,8 @@ def main():
             continue
 
         # cheia = sesiunea, ca evenimentele ei sa ramana in ordine in aceeasi partitie
-        producer.produce(config.KAFKA_TOPIC, json.dumps(event), key=event["user_session"])
+        for message in to_messages(event, config.DIRTY_RATE):
+            producer.produce(config.KAFKA_TOPIC, message, key=event["user_session"])
         producer.poll(0)
         time.sleep(1 / config.EVENTS_PER_SECOND)
 

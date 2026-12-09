@@ -8,3 +8,4 @@ RATES_PATH = Path(__file__).parent / "rates.json"
 EVENTS_PER_SECOND = float(os.getenv("EVENTS_PER_SECOND", "50"))
 ACTIVE_USERS = int(os.getenv("ACTIVE_USERS", "200"))
 RANDOM_SEED = int(os.getenv("RANDOM_SEED") or 0) or None
+DIRTY_RATE = float(os.getenv("DIRTY_RATE", "0.075"))
