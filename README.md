@@ -98,12 +98,10 @@ Propun ca dupa ce curatam datele in Pyspark sa le scriem in data/clean/, iar dup
 docker compose up -d --build
 
 Vizualizare date: docker compose run --rm -T spark /opt/spark/bin/spark-submit /app/check.py 2>/dev/null
+
 # oprire:
 docker compose down -v
 ```
- 
-**Atentie:**
-- Nu este nevoie de rulare, deoarece totul a fost deja scris in data/clean.
 
 ## Ce contine data/clean
 
