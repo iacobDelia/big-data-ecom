@@ -79,11 +79,17 @@ services:
     depends_on:
       kafka-init:
         condition: service_completed_successfully
+    ports:
+      - "4040:4040"
     volumes:
       - ./spark:/app
       - ./data:/data
-    command: >
-      /opt/spark/bin/spark-submit
-      --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.6
-      --conf spark.jars.ivy=/tmp/.ivy2
-      /app/clean.py
+    command:
+      - bash
+      - -c
+      - >
+        rm -rf /data/clean /data/checkpoints &&
+        exec /opt/spark/bin/spark-submit
+        --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.6
+        --conf spark.jars.ivy=/tmp/.ivy2
+        /app/clean.py

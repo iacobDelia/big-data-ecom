@@ -19,7 +19,3 @@ venv/
 Thumbs.db
  
 source/
-
-data/*
-!data/clean/
-!data/clean/**
