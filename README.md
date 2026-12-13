@@ -78,3 +78,35 @@ Cheia mesajului e mereu `user_session`, chiar daca campul lipseste din JSON.
 
 ## Restul datelor
 Propun ca dupa ce curatam datele in Pyspark sa le scriem in data/clean/, iar dupa ce facem ceva data science crazy sa le punem in data/results/, ambele in format parquet (data/ e deja adaugat in gitignore).
+
+## Curatarea datelor (Spark)
+ 
+`spark/clean.py` citeste evenimentele din Kafka cu Spark Structured Streaming si le scrie curate in `data/clean/`, in format parquet, partitionat pe zile (`event_date`). 
+ 
+| Problema | Ce face `clean.py` |
+|---|---|
+| JSON stricat sau camp obligatoriu lipsa | arunca evenimentul |
+| `event_type` scris inconsistent | il repara (litere mici, fara spatii) |
+| pret trimis ca text | il converteste in numar |
+| pret negativ sau 0 | arunca evenimentul |
+| mesaj duplicat | pastreaza un singur exemplar |
+| eveniment intarziat (1-10 minute) | il pastreaza (watermark de 15 minute) |
+ 
+### Rulare
+ 
+```bash
+docker compose up -d --build
+
+Vizualizare date: docker compose run --rm -T spark /opt/spark/bin/spark-submit /app/check.py 2>/dev/null
+
+# oprire:
+docker compose down -v
+```
+
+## Ce contine data/clean
+
+Fiecare rand e un eveniment (`view`, `cart` sau `purchase`). Acelasi produs apare in mai multe randuri, cate unul pentru fiecare actiune a unui user. In catalog, fiecare produs apare o singura data. Evenimentele duplicate au fost eliminate.
+
+## Pasii urmatori
+
+Analiza data science pe datele din `data/clean/` (de exemplu recomandari de produse si topuri). Rezultatele se scriu in `data/results/`, in format parquet.
