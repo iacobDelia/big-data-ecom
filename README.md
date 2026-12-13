@@ -236,6 +236,6 @@ Log-urile analizei: `docker compose logs -f analytics`
 
 ## Pasii urmatori
 
-[] Analiza data science pe datele din `data/clean/` (de exemplu recomandari de produse si topuri). Rezultatele se scriu in `data/results/`, in format parquet.
+[x] Analiza data science pe datele din `data/clean/` (de exemplu recomandari de produse si topuri). Rezultatele se scriu in `data/results/`, in format parquet.
 
 [] Vizualizare analiza data science pe baza rezultatelor din `/data/results/` cu streamlit (?)
