@@ -139,7 +139,70 @@ ca vizualizarea sa nu citeasca niciodata un rezultat scris pe jumatate.
 Fiecare rezultat e un folder in `data/results/`, cu un singur fisier parquet.
 Se citeste cu pandas: `pd.read_parquet("data/results/funnel")`.
 
-#### Statistici
+### Pe scurt (TL;DR)
+
+Analiza ia toate click-urile curatate din `data/clean/` si raspunde la 4 intrebari.
+Raspunsurile ajung in `data/results/` si se recalculeaza singure la fiecare 2 minute.
+
+| Intrebare | Rezultate | Exemplu |
+|---|---|---|
+| Cat vindem? | `funnel` | din 100 de view-uri, ~4 ajung in cos; din 100 de cosuri, ~42 sunt cumparate |
+| Ce se vinde si cand? | `top_products`, `top_categories`, `top_brands`, `activity_per_minute`, `session_stats` | telefoanele aduc cei mai multi bani; o vizita are ~7 click-uri |
+| Ce sa recomandam? | `also_viewed`, `user_recommendations` | cine s-a uitat la Samsung s-a uitat si la iPhone; 10 produse pentru fiecare user |
+| Ce fel de clienti avem? | `user_segments`, `segment_summary`, `kmeans_silhouette` | 3 tipuri: "doar se uita", "abandoneaza cosul", "cumparatori" |
+
+Primele doua intrebari sunt de numarare (grupam randurile si numaram).
+Ultimele doua folosesc machine learning din Spark MLlib: **ALS** pentru recomandari
+si **KMeans** pentru tipurile de clienti.
+
+### Formule
+
+**Funnel si topuri** (aceleasi formule, pe total sau pe fiecare produs / categorie / brand):
+```
+cart_rate     = carts / views * 100            (cat % din view-uri ajung in cos)
+purchase_rate = purchases / carts * 100        (cat % din cos e cumparat)
+revenue       = suma pretului, doar la evenimentele purchase
+```
+
+**Sesiuni** (intai o linie pentru fiecare sesiune, apoi media pe toate):
+```
+durata sesiunii   = ora ultimului click - ora primului click
+conversion_rate   = sesiuni cu cel putin o cumparare / toate sesiunile * 100
+avg_order_value   = bani cheltuiti in total / sesiuni cu cel putin o cumparare
+```
+
+**also_viewed:**
+```
+sessions_together(A, B) = in cate sesiuni s-au vazut si produsul A, si produsul B
+```
+Pentru fiecare produs A pastram cele 5 produse B cu cel mai mare `sessions_together`.
+
+**ALS (recomandari):**
+```
+scor(user, produs) = 1 * nr. view-uri + 3 * nr. cart-uri + 5 * nr. cumparari
+```
+ALS da fiecarui user si fiecarui produs cate 10 numere ("gusturi"). Le alege astfel incat
+pentru perechile cunoscute sa iasa cat mai aproape de scorul de mai sus. Pentru perechile
+necunoscute, scorul estimat se calculeaza din aceste numere, iar userului i se recomanda
+produsele cu scorul estimat cel mai mare.
+
+**KMeans (tipuri de clienti):**
+```
+valori pentru fiecare user: views, carts, purchases, bani cheltuiti
+pregatire:  x' = (log(1 + x) - media) / deviatia standard
+```
+KMeans pune 3 "centre", trimite fiecare user la cel mai apropiat centru, muta fiecare
+centru in mijlocul userilor lui si repeta pana nu se mai misca nimic.
+
+**Silhouette (de ce 3 grupuri):**
+```
+s = (b - a) / max(a, b)
+a = distanta medie de la un user la ceilalti din grupul lui
+b = distanta medie de la un user la cei din cel mai apropiat alt grup
+```
+`s` e intre -1 si 1. Aproape de 1 = userul e clar in grupul bun. Scorul final e media pe toti userii.
+
+#### Statistici (detaliat)
 
 | Rezultat | Ce arata |
 |---|---|
