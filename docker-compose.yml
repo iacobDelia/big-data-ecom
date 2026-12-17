@@ -93,3 +93,15 @@ services:
         --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.6
         --conf spark.jars.ivy=/tmp/.ivy2
         /app/clean.py
+  analytics:
+    build: ./analytics
+    container_name: analytics
+    depends_on:
+      - spark
+    volumes:
+      - ./analytics:/app
+      - ./data:/data
+    environment:
+      INTERVAL_SECONDS: ${ANALYTICS_INTERVAL_SECONDS:-120}
+    command: ["/opt/spark/bin/spark-submit", "--driver-memory", "2g", "/app/analyze.py"]
+    restart: unless-stopped
